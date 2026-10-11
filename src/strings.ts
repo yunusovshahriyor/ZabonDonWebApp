@@ -3,6 +3,8 @@ export const t = {
   appName: 'ZabonDon',
   loading: 'Бор шуда истодааст…',
   loadError: 'Пайвастшавӣ ба база ғалат шуд',
+  loadErrorQuota: 'Квотаи рӯзонаи база тамом шуд. Баъдтар кӯшиш кунед.',
+  loadErrorNetwork: 'Пайвастшавӣ ба интернет нест. Шабакаро санҷед.',
   retry: 'Аз нав кӯшиш кунед',
   levelLabel: (n: number) => `САТҲИ ${n}`,
   levelTitle: ['', 'Оғоз', 'Ҳаёти ҳаррӯза', 'Вазъиятҳои амалӣ', 'Муҳоҷират ва кор', 'Пешрафта'],
@@ -160,3 +162,7 @@ export const t = {
   installManualTitle: 'Насби дастӣ:',
   installManualSteps: ['Менюи браузерро кушоед (⋮)', '«Насб кардани барнома» ё «Ба экрани асосӣ илова кардан»-ро интихоб кунед'],
 };
+
+/** Матни хатои боргирии мундариҷа вобаста ба сабаб (квота / шабака / дигар). */
+export const loadErrorText = (kind?: 'quota' | 'network' | 'other') =>
+  kind === 'quota' ? t.loadErrorQuota : kind === 'network' ? t.loadErrorNetwork : t.loadError;

@@ -6,7 +6,7 @@ import { WordThumb } from '../components/WordThumb';
 import { getAllWords, retryLoadContent, useContent } from '../content';
 import { COINS_PER_WORD, Word, answer, demo, getSessionWords, markKnown, resetProgress, useProgress } from '../data';
 import { STUDY_KEY, getSession, setSession } from '../session';
-import { t } from '../strings';
+import { loadErrorText, t } from '../strings';
 import { colors, glass, softShadow } from '../theme';
 import { Games } from './study/Games';
 import { Intro, QUEUE_SIZE } from './study/Intro';
@@ -41,7 +41,7 @@ function readSaved(): { deck: Word[]; pos: number; queue: Word[]; gameWords: Wor
 
 export function StudyScreen({ onClose, categoryId }: { onClose: () => void; categoryId?: string }) {
   useProgress();
-  const { status } = useContent();
+  const { status, errorKind } = useContent();
   const [init] = useState(readSaved);
   const [deck, setDeck] = useState<Word[]>(() => init?.deck ?? getSessionWords(categoryId));
   const [pos, setPos] = useState(init?.pos ?? 0);
@@ -103,7 +103,7 @@ export function StudyScreen({ onClose, categoryId }: { onClose: () => void; cate
       <View style={{ flex: 1 }}>
         <StudyHeader onClose={onClose} progress={0} label="" />
         <View style={s.center}>
-          <Text style={s.title}>{status === 'error' ? t.loadError : t.loading}</Text>
+          <Text style={s.title}>{status === 'error' ? loadErrorText(errorKind) : t.loading}</Text>
           {status === 'error' ? (
             <View style={{ alignSelf: 'stretch', marginTop: 24 }}>
               <PrimaryBtn label={t.retry} onPress={retryLoadContent} />

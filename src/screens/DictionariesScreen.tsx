@@ -6,7 +6,7 @@ import { WordThumb } from '../components/WordThumb';
 import { Category, getAllWords, getWordsByCategory, retryLoadContent, useContent } from '../content';
 import { statusOf, useProgress } from '../data';
 import { searchContent } from '../search';
-import { t } from '../strings';
+import { loadErrorText, t } from '../strings';
 import { colors, glass, softShadow } from '../theme';
 
 /** Акси категория (аз база); агар набошад — ҳарфи аввал. */
@@ -60,7 +60,7 @@ function CategoryCard({ category, onOpen }: { category: Category; onOpen: (id: s
 /** Менюи "Луғатҳо": категорияҳо аз Firestore, гурӯҳбандӣ аз рӯи сатҳ, ҷустуҷӯ дар категорияҳо ва калимаҳо. */
 export function DictionariesScreen({ onOpen, onBack }: { onOpen: (categoryId: string) => void; onBack?: () => void }) {
   useProgress();
-  const { status, categories } = useContent();
+  const { status, errorKind, categories } = useContent();
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
 
@@ -110,7 +110,7 @@ export function DictionariesScreen({ onOpen, onBack }: { onOpen: (categoryId: st
         {status === 'loading' && categories.length === 0 ? <Text style={s.info}>{t.loading}</Text> : null}
         {status === 'error' && categories.length === 0 ? (
           <View style={{ alignItems: 'center', gap: 14, marginTop: 30 }}>
-            <Text style={s.info}>{t.loadError}</Text>
+            <Text style={s.info}>{loadErrorText(errorKind)}</Text>
             <Tap style={s.retry} onPress={retryLoadContent}>
               <Text style={s.retryText}>{t.retry}</Text>
             </Tap>

@@ -11,7 +11,7 @@ import { WordThumb } from '../components/WordThumb';
 import { getCategory, getWordsByCategory, useContent } from '../content';
 import { searchContent } from '../search';
 import { Icon, IconName } from '../components/Icon';
-import { t } from '../strings';
+import { loadErrorText, t } from '../strings';
 import { colors, glass, radius, softShadow } from '../theme';
 
 const PAD = 16; // як padding-и ягона дар тамоми саҳифа
@@ -333,10 +333,10 @@ function PremiumBanner() {
 
 /** Натиҷаҳои ҷустуҷӯ дар саҳифаи асосӣ: категорияҳо ва калимаҳо (русӣ/тоҷикӣ); пахш категорияро мекушояд. */
 function SearchResults({ query, onOpen }: { query: string; onOpen?: (categoryId: string) => void }) {
-  const { status, categories: all } = useContent();
+  const { status, errorKind, categories: all } = useContent();
   const q = query.trim();
   if (!q) return <Text style={styles.searchInfo}>{t.searchHint}</Text>;
-  if (all.length === 0) return <Text style={styles.searchInfo}>{status === 'error' ? t.loadError : t.loading}</Text>;
+  if (all.length === 0) return <Text style={styles.searchInfo}>{status === 'error' ? loadErrorText(errorKind) : t.loading}</Text>;
   const { categories, words } = searchContent(q);
   if (categories.length === 0 && words.length === 0) return <Text style={styles.searchInfo}>{t.notFound}</Text>;
   return (
