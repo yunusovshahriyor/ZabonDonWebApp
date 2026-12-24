@@ -30,6 +30,9 @@ jobs:
           EXPO_BASE_URL: /${{ github.event.repository.name }}
           # Калиди API-и веб (Firebase Auth): Settings → Secrets and variables → Actions → Variables → FIREBASE_API_KEY
           EXPO_PUBLIC_FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
+          # Supabase (мӯҳтаво): Variables → SUPABASE_URL ва SUPABASE_ANON_KEY (калиди anon махфӣ нест; RLS танҳо хондан медиҳад)
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
       # SPA: ҳар суроғаи ношинос ба index.html бармегардад
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3
