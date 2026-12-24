@@ -7,7 +7,9 @@
     "start": "expo start",
     "web": "expo start --web",
     "build": "expo export --platform web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "export:firestore": "node scripts/export-firestore.mjs",
+    "import:supabase": "node scripts/import-supabase.mjs"
   },
   "dependencies": {
     "@expo/metro-runtime": "^57.0.16",

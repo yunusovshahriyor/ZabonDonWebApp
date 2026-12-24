@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { bool, listDocuments, num, str } from './firestore';
+import { selectAll, supabaseConfigured } from './supabase';
 
 // ---------- Намудҳо (мувофиқи Android: CategoriesRepository / WordsRepository) ----------
 export type Category = {
@@ -68,7 +69,47 @@ function readCache(): Pick<State, 'categories' | 'words'> | null {
   }
 }
 
+type SbCategory = { id: string; title_tg: string; title_ru: string; sort_order: number; image_url: string | null; is_premium: boolean; level: number };
+type SbWord = { id: string; category_id: string; ru: string; tj: string; example_ru: string; example_tj: string; image_url: string | null; sort_order: number };
+
+/** Supabase (Postgres): аз ҷадвалҳои categories ва words (қ. supabase/schema.sql). */
+async function fetchFromSupabase(): Promise<Pick<State, 'categories' | 'words'>> {
+  const [cats, ws] = await Promise.all([
+    selectAll<SbCategory>('categories', 'select=id,title_tg,title_ru,sort_order,image_url,is_premium,level&is_active=eq.true&order=sort_order.asc,id.asc'),
+    selectAll<SbWord>('words', 'select=id,category_id,ru,tj,example_ru,example_tj,image_url,sort_order&order=sort_order.asc,id.asc'),
+  ]);
+  const categories: Category[] = cats
+    .map((c) => ({
+      id: c.id,
+      titleTg: c.title_tg ?? '',
+      titleRu: c.title_ru ?? '',
+      order: c.sort_order ?? 0,
+      imageUrl: c.image_url || undefined,
+      isPremium: !!c.is_premium,
+      level: Math.max(0, Math.min(5, c.level ?? 0)),
+    }))
+    .filter((c) => c.id && (c.titleTg || c.titleRu));
+  const words: Word[] = ws
+    .map((w) => ({
+      id: w.id,
+      categoryId: w.category_id,
+      ru: cap(w.ru ?? ''),
+      tj: cap(w.tj ?? ''),
+      exRu: cap(w.example_ru ?? ''),
+      exTj: cap(w.example_tj ?? ''),
+      image: w.image_url || undefined,
+      order: w.sort_order ?? 0,
+    }))
+    .filter((w) => w.categoryId && w.ru && w.tj);
+  return { categories, words };
+}
+
 async function fetchAll(): Promise<Pick<State, 'categories' | 'words'>> {
+  if (supabaseConfigured) return fetchFromSupabase();
+  return fetchFromFirestore();
+}
+
+async function fetchFromFirestore(): Promise<Pick<State, 'categories' | 'words'>> {
   const [catDocs, wordDocs] = await Promise.all([
     listDocuments('categories', ['id', 'title_tg', 'title', 'title_ru', 'order', 'imageUrl', 'iconUrl', 'isPremium', 'premium', 'isActive', 'level']),
     listDocuments('words', [
@@ -109,7 +150,7 @@ async function fetchAll(): Promise<Pick<State, 'categories' | 'words'>> {
   return { categories, words };
 }
 
-/** Мундариҷаро як маротиба аз Firestore мегирад; кэши охирин фавран нишон дода мешавад (stale-while-revalidate). */
+/** Мундариҷаро як маротиба аз Supabase (агар танзим шуда бошад) ё Firestore мегирад; кэши охирин фавран нишон дода мешавад (stale-while-revalidate). */
 export function loadContent(force = false) {
   if (started && !force) return;
   started = true;

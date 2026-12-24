@@ -16,3 +16,8 @@ npm run web      # http://localhost:8081
 Сайт: https://yunusovshahriyor.github.io/ZabonDonWebApp/
 
 Сохтани маҳаллӣ: `npx expo export --platform web` (папкаи `dist`).
+
+## Мӯҳтаво (база)
+
+Категорияҳо ва калимаҳо аз Firestore ё (агар `EXPO_PUBLIC_SUPABASE_URL` ва `EXPO_PUBLIC_SUPABASE_ANON_KEY` гузошта шуда бошанд) аз Supabase (Postgres) хонда мешаванд.
+Гузариш: [docs/MIGRATION_SUPABASE.md](docs/MIGRATION_SUPABASE.md).
